@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not Found — paste.sajx.net{% endblock %}
+
+{% block content %}
+<div class="card center-card">
+  <h1>404</h1>
+  <p class="muted">{{ message or 'This paste does not exist or has expired.' }}</p>
+  <a href="/" class="btn-ghost">Go home</a>
+</div>
+{% endblock %}

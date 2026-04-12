@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Access Logs — paste.sajx.net{% endblock %}
+
+{% block header_actions %}
+<nav class="header-nav">
+  <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('admin.logout') }}">Logout</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<section>
+  <h2>Access Logs <span class="muted">({{ total }} total)</span></h2>
+
+  <form class="filter-form" method="get" action="{{ url_for('admin.logs') }}">
+    <select name="event_type">
+      <option value="">All events</option>
+      {% for et in event_types %}
+        <option value="{{ et }}" {% if filters.event_type == et %}selected{% endif %}>{{ et }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="ip" placeholder="IP address" value="{{ filters.ip }}">
+    <input type="text" name="paste_id" placeholder="Paste ID" value="{{ filters.paste_id }}">
+    <input type="date" name="date_from" value="{{ filters.date_from }}">
+    <input type="date" name="date_to" value="{{ filters.date_to }}">
+    <button type="submit">Filter</button>
+    <a href="{{ url_for('admin.logs') }}" class="btn-reset">Reset</a>
+  </form>
+
+  {% if rows %}
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Timestamp</th>
+        <th>Event</th>
+        <th>Paste</th>
+        <th>IP</th>
+        <th>User-Agent</th>
+        <th>Extra</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="mono nowrap">{{ r['timestamp'][:19] }}</td>
+        <td><span class="badge badge-event">{{ r['event_type'] }}</span></td>
+        <td>
+          {% if r['paste_id'] %}
+            <a href="{{ url_for('paste.view', paste_id=r['paste_id']) }}" target="_blank">{{ r['paste_id'] }}</a>
+          {% else %}—{% endif %}
+        </td>
+        <td class="mono">{{ r['ip_address'] or '—' }}</td>
+        <td class="ua-cell" title="{{ r['user_agent'] or '' }}">{{ (r['user_agent'] or '—')[:60] }}</td>
+        <td class="mono small">{{ r['extra'] or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if pages > 1 %}
+  <div class="pagination">
+    {% if page > 1 %}
+      <a href="?{{ filters|urlencode }}&page={{ page - 1 }}">&laquo; Prev</a>
+    {% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}
+      <a href="?{{ filters|urlencode }}&page={{ page + 1 }}">Next &raquo;</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+    <p class="empty">No log entries match the filter.</p>
+  {% endif %}
+</section>
+{% endblock %}

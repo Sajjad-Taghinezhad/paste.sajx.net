@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ paste['title'] or paste['id'] }} — paste.sajx.net{% endblock %}
+
+{% block header_actions %}
+<nav class="header-nav">
+  <a href="/raw/{{ paste['id'] }}" target="_blank">Raw</a>
+  <button id="copy-btn" class="btn-ghost" data-target="paste-content">Copy</button>
+</nav>
+{% endblock %}
+
+{% block content %}
+<section class="paste-view">
+  <div class="paste-meta">
+    <span class="paste-title">{{ paste['title'] or 'Untitled' }}</span>
+    <span class="muted">{{ paste['created_at'][:10] }}</span>
+    <span class="muted">{{ paste['view_count'] }} view{{ 's' if paste['view_count'] != 1 else '' }}</span>
+    {% if paste['expires_at'] %}
+      <span class="muted">Expires {{ paste['expires_at'][:10] }}</span>
+    {% endif %}
+  </div>
+  <pre id="paste-content" class="paste-content">{{ paste['content'] }}</pre>
+</section>
+{% endblock %}

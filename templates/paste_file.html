@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ paste['title'] or paste['filename'] or paste['id'] }} — paste.sajx.net{% endblock %}
+
+{% block content %}
+<section class="paste-view file-view">
+  <div class="paste-meta">
+    <span class="paste-title">{{ paste['title'] or paste['filename'] or 'File' }}</span>
+    <span class="muted">{{ paste['created_at'][:10] }}</span>
+    <span class="muted">{{ paste['download_count'] }} download{{ 's' if paste['download_count'] != 1 else '' }}</span>
+    {% if paste['expires_at'] %}
+      <span class="muted">Expires {{ paste['expires_at'][:10] }}</span>
+    {% endif %}
+  </div>
+
+  <div class="file-card">
+    <div class="file-icon">&#128196;</div>
+    <div class="file-info">
+      <div class="file-name">{{ paste['filename'] or 'Unknown' }}</div>
+      <div class="file-meta">
+        <span>{{ paste['mimetype'] or 'Unknown type' }}</span>
+        {% if paste['filesize'] %}
+          <span>·</span>
+          <span>
+            {% set size = paste['filesize'] %}
+            {% if size < 1024 %}
+              {{ size }} B
+            {% elif size < 1048576 %}
+              {{ (size / 1024)|round(1) }} KB
+            {% elif size < 1073741824 %}
+              {{ (size / 1048576)|round(1) }} MB
+            {% else %}
+              {{ (size / 1073741824)|round(2) }} GB
+            {% endif %}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+    <a href="{{ url_for('paste.download', paste_id=paste['id']) }}" class="btn-download">Download</a>
+  </div>
+</section>
+{% endblock %}

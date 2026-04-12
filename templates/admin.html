@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — paste.sajx.net{% endblock %}
+
+{% block header_actions %}
+<nav class="header-nav">
+  <a href="{{ url_for('admin.logs') }}">Logs</a>
+  <a href="{{ url_for('admin.logout') }}">Logout</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<section class="upload-section">
+  <h2>New Paste</h2>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="text">Text</button>
+    <button class="tab-btn" data-tab="file">File</button>
+  </div>
+
+  <!-- Text Upload -->
+  <form id="tab-text" class="tab-panel" method="post" action="{{ url_for('admin.upload') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="type" value="text">
+    <div class="form-row">
+      <label for="text-title">Title <span class="opt">(optional)</span></label>
+      <input type="text" id="text-title" name="title" placeholder="Untitled">
+    </div>
+    <div class="form-row">
+      <label for="content">Content</label>
+      <textarea id="content" name="content" rows="12" required placeholder="Paste your text here…"></textarea>
+    </div>
+    <div class="form-row-inline">
+      <div class="form-row">
+        <label for="text-password">Password <span class="opt">(optional)</span></label>
+        <input type="password" id="text-password" name="password" autocomplete="new-password">
+      </div>
+      <div class="form-row">
+        <label for="text-expires">Expires <span class="opt">(optional)</span></label>
+        <input type="datetime-local" id="text-expires" name="expires_at">
+      </div>
+    </div>
+    <button type="submit">Create Paste</button>
+  </form>
+
+  <!-- File Upload -->
+  <form id="tab-file" class="tab-panel hidden" method="post" action="{{ url_for('admin.upload') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="type" value="file">
+    <div class="form-row">
+      <label for="file-title">Title <span class="opt">(optional)</span></label>
+      <input type="text" id="file-title" name="title" placeholder="Untitled">
+    </div>
+    <div class="form-row">
+      <label for="file">File</label>
+      <input type="file" id="file" name="file" required>
+    </div>
+    <div class="form-row-inline">
+      <div class="form-row">
+        <label for="file-password">Password <span class="opt">(optional)</span></label>
+        <input type="password" id="file-password" name="password" autocomplete="new-password">
+      </div>
+      <div class="form-row">
+        <label for="file-expires">Expires <span class="opt">(optional)</span></label>
+        <input type="datetime-local" id="file-expires" name="expires_at">
+      </div>
+    </div>
+    <button type="submit">Upload File</button>
+  </form>
+</section>
+
+<section class="paste-list">
+  <h2>Recent Pastes</h2>
+  {% if pastes %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Type</th>
+        <th>Title</th>
+        <th>Created</th>
+        <th>Views</th>
+        <th>DLs</th>
+        <th>Protected</th>
+        <th>Expires</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pastes %}
+      <tr>
+        <td><a href="{{ url_for('paste.view', paste_id=p['id']) }}" target="_blank">{{ p['id'] }}</a></td>
+        <td><span class="badge badge-{{ p['type'] }}">{{ p['type'] }}</span></td>
+        <td>{{ p['title'] or '—' }}</td>
+        <td class="mono">{{ p['created_at'][:16] }}</td>
+        <td>{{ p['view_count'] }}</td>
+        <td>{{ p['download_count'] }}</td>
+        <td>{{ '🔒' if p['password_hash'] else '—' }}</td>
+        <td class="mono">{{ p['expires_at'][:16] if p['expires_at'] else '—' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.delete', paste_id=p['id']) }}"
+                onsubmit="return confirm('Delete this paste?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No pastes yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
